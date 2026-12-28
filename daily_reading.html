@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>每日閱讀 — SAP 速學 & 新聞分析</title>
+
+  <!-- Apple iOS PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="每日閱讀" />
+  <meta name="theme-color" content="#F2F2F7" id="theme-color-meta" />
+  <!-- Minimal inline SVG app icon for iOS Home Screen -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23007AFF'/%3E%3Cpath d='M48 52h84v12H48zm0 28h84v12H48zm0 28h56v12H48z' fill='%23fff'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"PingFang HK"', '"PingFang TC"', '"Noto Sans TC"', 'Inter', 'sans-serif'],
+            serif: ['"Songti TC"', '"Noto Serif TC"', 'Georgia', 'serif']
+          },
+          colors: {
+            ios: {
+              bg: '#F2F2F7',
+              card: '#FFFFFF',
+              darkBg: '#000000',
+              darkCard: '#1C1C1E',
+              darkSub: '#2C2C2E',
+              blue: '#007AFF',
+              indigo: '#5856D6',
+              orange: '#FF9500',
+              green: '#34C759'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons for crisp iOS-like iconography -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Safe area insets for iPhone notch / Dynamic Island & Home Indicator */
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .safe-top {
+      padding-top: max(12px, var(--sat));
+    }
+    .safe-bottom {
+      padding-bottom: max(12px, var(--sab));
+    }
+    /* Smooth slide-over animation for reader view */
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0.9; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .animate-slide-in {
+      animation: slideInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .animate-slide-up {
+      animation: slideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    /* Custom scrollbar hiding for clean mobile feel */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Subtle frosted glass header/tabbar */
+    .glass-light {
+      background: rgba(242, 242, 247, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .glass-dark {
+      background: rgba(28, 28, 30, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+  </style>
+</head>
+<body class="bg-ios-bg text-slate-900 dark:bg-ios-darkBg dark:text-slate-100 min-h-screen antialiased selection:bg-blue-200 dark:selection:bg-blue-900">
+
+  <!-- Main App Container -->
+  <div id="app" class="max-w-lg mx-auto min-h-screen relative flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-30 glass-light dark:glass-dark border-b border-slate-200/70 dark:border-slate-800/80 safe-top px-4 pb-3 transition-colors">
+      <div class="flex items-center justify-between">
+        <div>
+          <p id="current-date-label" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">2026年12月28日 星期一</p>
+          <div class="flex items-center gap-2 mt-0.5">
+            <h1 id="header-title" class="text-2xl font-bold tracking-tight">每日SAP速學</h1>
+          </div>
+          <p id="auto-refresh-status" class="text-[10px] font-medium text-emerald-600 dark:text-emerald-400 mt-0.5 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+            <span>自動更新：07:00 / 12:00 / 18:00</span>
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <!-- Add to iPhone Home Screen Button -->
+          <button id="open-pwa-guide-btn" title="加入主畫面教學" class="w-9 h-9 rounded-full bg-white dark:bg-ios-darkSub shadow-sm border border-slate-200/70 dark:border-slate-700 flex items-center justify-center text-ios-blue active:scale-95 transition">
+            <i data-lucide="share" class="w-4 h-4"></i>
+          </button>
+          <!-- Dark Mode Toggle -->
+          <button id="theme-toggle-btn" title="切換深色/淺色模式" class="w-9 h-9 rounded-full bg-white dark:bg-ios-darkSub shadow-sm border border-slate-200/70 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-amber-400 active:scale-95 transition">
+            <i data-lucide="moon" id="theme-icon" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Segmented Control (iOS style) -->
+      <div class="mt-3 p-1 bg-slate-200/80 dark:bg-ios-darkSub rounded-xl grid grid-cols-3 gap-1 text-[13px] font-semibold">
+        <button data-tab="sap" class="tab-btn py-1.5 rounded-lg transition-all bg-white dark:bg-ios-darkCard text-slate-900 dark:text-white shadow-sm">
+          SAP 速學
+        </button>
+        <button data-tab="news" class="tab-btn py-1.5 rounded-lg transition-all text-slate-600 dark:text-slate-400">
+          新聞分析
+        </button>
+        <button data-tab="saved" class="tab-btn py-1.5 rounded-lg transition-all text-slate-600 dark:text-slate-400 flex items-center justify-center gap-1">
+          <span>已儲存</span>
+          <span id="saved-count-badge" class="hidden text-[11px] px-1.5 py-0.2 rounded-full bg-ios-blue/15 text-ios-blue">0</span>
+        </button>
+      </div>
+
+      <!-- Global Search + Reading Progress + Quick Tools Bar (#1, #2, #7, #15, #30) -->
+      <div class="mt-2.5 flex items-center gap-2">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="global-search-input"
+            type="search"
+            placeholder="搜尋 MIGO、ACDOCA、減息、樓市..."
+            class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white/90 dark:bg-ios-darkSub text-xs text-slate-900 dark:text-white placeholder:text-slate-400 border border-slate-200/70 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-ios-blue"
+          />
+        </div>
+        <button id="open-cheatsheet-btn" title="T-Code 速查卡" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white dark:bg-ios-darkSub border border-slate-200/70 dark:border-slate-700 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 active:scale-95 transition flex items-center gap-1">
+          <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
+          <span>速查</span>
+        </button>
+        <button id="open-backup-btn" title="備份與還原資料" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white dark:bg-ios-darkSub border border-slate-200/70 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition flex items-center gap-1">
+          <i data-lucide="database" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+      <div id="reading-progress-wrap" class="mt-2 flex items-center gap-2 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+        <span id="reading-progress-label" class="shrink-0">今日進度：0 / 0 已讀</span>
+        <div class="flex-1 h-1.5 bg-slate-200 dark:bg-ios-darkSub rounded-full overflow-hidden">
+          <div id="reading-progress-bar" class="h-full bg-ios-green rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Feed Content -->
+    <main class="flex-1 px-4 pt-4 pb-28 space-y-4">
+
+      <!-- Install PWA Subtle Banner (dismissible) -->
+      <div id="pwa-banner" class="bg-blue-50 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-800/60 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-ios-blue text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="smartphone" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[13px] font-semibold text-slate-900 dark:text-slate-100 truncate">加入 iPhone 主畫面</p>
+            <p class="text-[11px] text-slate-600 dark:text-slate-400 truncate">全螢幕閱讀體驗，似原生 App 一樣方便</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="banner-guide-btn" class="px-3 py-1.5 rounded-full bg-ios-blue text-white text-xs font-semibold active:scale-95 transition">教學</button>
+          <button id="dismiss-banner-btn" class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- SAP 7-Module Daily Header & Scrollable Filter Pill Bar -->
+      <section id="sap-module-bar" class="space-y-2.5">
+        <div class="flex items-center justify-between px-0.5">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-600/10 dark:bg-blue-500/20 text-ios-blue dark:text-blue-400 text-[11px] font-bold">
+              <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+              今日必讀：7 大 SAP 核心模組
+            </span>
+          </div>
+          <span id="sap-today-badge" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">2026年12月28日</span>
+        </div>
+
+        <div id="module-filter-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- News 15-Topic Daily Header & Scrollable Filter Pill Bar -->
+      <section id="news-topic-bar" class="hidden space-y-2.5">
+        <div class="flex items-center justify-between px-0.5">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-500/10 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 text-[11px] font-bold">
+              <i data-lucide="newspaper" class="w-3.5 h-3.5"></i>
+              今日必讀：15 大新聞分析主題
+            </span>
+          </div>
+          <span id="news-today-badge" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">2026-12-28</span>
+        </div>
+
+        <div id="news-filter-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- Date Filter Bar (for both SAP 速學 & 新聞分析) -->
+      <section id="date-filter-bar" class="bg-white dark:bg-ios-darkCard rounded-2xl p-3 shadow-sm border border-slate-200/60 dark:border-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <i data-lucide="calendar" class="w-4 h-4 text-ios-blue"></i>
+            <span>按日期篩選</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input
+              id="date-picker-input"
+              type="date"
+              class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-ios-darkSub text-[11px] font-semibold text-slate-800 dark:text-slate-100 border border-slate-200/70 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-ios-blue"
+            />
+            <button id="clear-date-filter-btn" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-ios-darkSub text-[11px] font-semibold text-slate-600 dark:text-slate-300 active:scale-95 transition">
+              全部
+            </button>
+            <button id="export-range-btn" title="匯出 11-01 至 12-26" class="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 text-[11px] font-bold active:scale-95 transition flex items-center gap-1">
+              <i data-lucide="download" class="w-3 h-3"></i>
+              <span>匯出 11-01~12-26</span>
+            </button>
+          </div>
+        </div>
+        <div id="date-quick-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </section>
+
+      <!-- Article Feed Container -->
+      <section id="article-feed" class="space-y-3"></section>
+
+      <!-- Saved Empty State -->
+      <section id="saved-empty-state" class="hidden bg-white dark:bg-ios-darkCard rounded-2xl p-8 text-center border border-slate-200/60 dark:border-slate-800 shadow-sm">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-ios-darkSub text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="bookmark" class="w-6 h-6"></i>
+        </div>
+        <p class="text-sm font-bold text-slate-800 dark:text-slate-100">未有已儲存嘅文章</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">閱讀文章時撳右上角書籤圖示，就可以隨時喺呢度重溫。</p>
+      </section>
+
+      <!-- Date / Search Empty State -->
+      <section id="date-empty-state" class="hidden bg-white dark:bg-ios-darkCard rounded-2xl p-8 text-center border border-slate-200/60 dark:border-slate-800 shadow-sm">
+        <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-ios-blue flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="search-x" class="w-6 h-6"></i>
+        </div>
+        <p id="date-empty-title" class="text-sm font-bold text-slate-800 dark:text-slate-100">未有相關文章</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">你可以清除篩選條件，或者直接用下面嘅按鈕生成新文章。</p>
+      </section>
+
+      <!-- Continue / Generate Next Article Card -->
+      <section id="feed-generator-card" class="bg-white dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/60 dark:border-slate-800 space-y-3">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-xl bg-indigo-500 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">繼續閱讀 · 產生下一篇</h3>
+            <p id="gen-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400">由 AI 為 ERP BA 即時撰寫下一篇 SAP 速學筆記</p>
+          </div>
+        </div>
+        <input
+          id="feed-custom-prompt"
+          type="text"
+          placeholder="輸入想睇嘅主題，或留空直接「繼續」下一篇..."
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-ios-darkSub text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-ios-blue"
+        />
+        <button
+          id="feed-generate-btn"
+          class="w-full py-2.5 rounded-xl bg-ios-blue hover:bg-blue-600 active:scale-[0.98] transition text-white text-sm font-semibold flex items-center justify-center gap-2"
+        >
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>繼續，提供下一篇文章</span>
+        </button>
+        <button
+          id="generate-all-7-btn"
+          class="w-full py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 active:scale-[0.98] transition text-xs font-bold flex items-center justify-center gap-1.5"
+        >
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span>一鍵生成明日 7 大主題</span>
+        </button>
+        <button
+          id="generate-all-15-news-btn"
+          class="hidden w-full py-2.5 rounded-xl bg-orange-50 dark:bg-orange-950/50 text-orange-600 dark:text-orange-300 border border-orange-200/70 dark:border-orange-800/60 active:scale-[0.98] transition text-xs font-bold flex items-center justify-center gap-1.5"
+        >
+          <i data-lucide="newspaper" class="w-4 h-4"></i>
+          <span>一鍵生成明日 15 大新聞主題</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar (iOS style) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 glass-light dark:glass-dark border-t border-slate-200/70 dark:border-slate-800/80 safe-bottom">
+      <div class="max-w-lg mx-auto grid grid-cols-3 pt-2 pb-1">
+        <button data-tab="sap" class="bottom-tab-btn flex flex-col items-center gap-0.5 text-ios-blue">
+          <i data-lucide="book-open" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold">每日SAP速學</span>
+        </button>
+        <button data-tab="news" class="bottom-tab-btn flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
+          <i data-lucide="newspaper" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold">新聞分析</span>
+        </button>
+        <button data-tab="saved" class="bottom-tab-btn flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
+          <i data-lucide="bookmark" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold">已儲存</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Full-Screen Article Reader Modal -->
+    <div id="reader-modal" class="fixed inset-0 z-50 hidden bg-ios-bg dark:bg-ios-darkBg flex flex-col animate-slide-in">
+      <!-- Reader Top Bar -->
+      <div class="sticky top-0 z-10 glass-light dark:glass-dark border-b border-slate-200/70 dark:border-slate-800 safe-top px-3 pb-2.5 flex items-center justify-between">
+        <button id="close-reader-btn" class="flex items-center gap-0.5 text-ios-blue font-semibold text-sm py-1.5 px-2 rounded-lg active:bg-slate-200/60 dark:active:bg-slate-800 transition">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+          <span>返回</span>
+        </button>
+
+        <div class="flex items-center gap-1.5">
+          <!-- TTS, Prev/Next, Export MD, PPT Summary -->
+          <button id="reader-tts-btn" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 active:scale-90 transition" title="語音朗讀">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+          </button>
+          <button id="reader-prev-btn" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 active:scale-90 transition" title="上一篇">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <button id="reader-next-btn" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 active:scale-90 transition" title="下一篇">
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+          <!-- Font Size Controls (A- / A+) -->
+          <div class="flex items-center bg-slate-200/80 dark:bg-ios-darkSub rounded-lg p-0.5">
+            <button id="font-dec-btn" class="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 active:scale-90 transition" title="縮小字體">A-</button>
+            <span class="w-[1px] h-3.5 bg-slate-300 dark:bg-slate-600"></span>
+            <button id="font-inc-btn" class="px-2.5 py-1 text-sm font-bold text-slate-700 dark:text-slate-200 active:scale-90 transition" title="放大字體">A+</button>
+          </div>
+          <!-- Bookmark Button -->
+          <button id="reader-bookmark-btn" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 active:scale-90 transition" title="儲存文章">
+            <i data-lucide="bookmark" id="reader-bookmark-icon" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Reader Scrollable Body -->
+      <div id="reader-scroll-container" class="flex-1 overflow-y-auto px-5 py-6 pb-20 max-w-lg mx-auto w-full">
+        <div class="flex items-center gap-2 mb-3">
+          <span id="reader-category" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300"></span>
+          <span id="reader-date" class="text-xs text-slate-500 dark:text-slate-400"></span>
+          <span class="text-xs text-slate-300 dark:text-slate-600">•</span>
+          <span id="reader-readtime" class="text-xs text-slate-500 dark:text-slate-400"></span>
+        </div>
+
+        <h2 id="reader-title" class="text-2xl font-bold leading-snug tracking-tight text-slate-900 dark:text-white mb-5"></h2>
+
+        <!-- News Angle Filter Pills (#13) -->
+        <div id="reader-angle-filter" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-3 -mx-1 px-1"></div>
+
+        <!-- Reader Quick Actions: PPT Summary & Markdown Export -->
+        <div class="flex items-center gap-2 mb-5">
+          <button id="reader-ppt-btn" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 text-xs font-semibold active:scale-95 transition flex items-center gap-1">
+            <i data-lucide="presentation" class="w-3.5 h-3.5"></i>
+            <span>複製簡報重點</span>
+          </button>
+          <button id="reader-export-md-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-ios-darkSub text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700 text-xs font-semibold active:scale-95 transition flex items-center gap-1">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+            <span>匯出 Markdown</span>
+          </button>
+        </div>
+
+        <!-- Structured Article Sections -->
+        <div id="reader-content" class="space-y-6 leading-relaxed text-slate-800 dark:text-slate-200"></div>
+
+        <!-- Personal Note Box (#4) -->
+        <div class="mt-8 p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/50 space-y-2">
+          <label for="reader-note-input" class="text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+            <i data-lucide="pen-line" class="w-3.5 h-3.5"></i>
+            <span>私人閱讀筆記</span>
+          </label>
+          <textarea
+            id="reader-note-input"
+            rows="3"
+            placeholder="寫低你對公司專案或投資嘅想法，會自動儲存..."
+            class="w-full px-3 py-2 rounded-xl bg-white dark:bg-ios-darkCard text-xs text-slate-800 dark:text-slate-100 border border-amber-200/60 dark:border-amber-800/40 focus:outline-none focus:ring-2 focus:ring-amber-400"
+          ></textarea>
+        </div>
+
+        <!-- Related Reads (#23) -->
+        <div id="reader-related-wrap" class="mt-8 space-y-2"></div>
+
+        <!-- Reader In-Article "Continue / Follow-up" Panel -->
+        <div class="mt-10 pt-6 border-t border-slate-200 dark:border-slate-800">
+          <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800">
+            <p class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5 mb-1">
+              <i data-lucide="message-square-plus" class="w-4 h-4 text-ios-blue"></i>
+              <span>想繼續深入，或者睇下一篇？</span>
+            </p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">可以直接撳「繼續下一篇」，或者輸入你想問嘅細節。</p>
+            <input
+              id="reader-custom-prompt"
+              type="text"
+              placeholder="例如：再深入講下相關 T-code / 唔同國家點睇？"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-ios-darkSub text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-ios-blue mb-2.5"
+            />
+            <button
+              id="reader-generate-btn"
+              class="w-full py-2.5 rounded-xl bg-ios-blue hover:bg-blue-600 active:scale-[0.98] transition text-white text-sm font-semibold flex items-center justify-center gap-2"
+            >
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>繼續，產生下一篇文章</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- T-Code & Table Cheat Sheet Modal (#7) -->
+    <div id="cheatsheet-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white dark:bg-ios-darkCard w-full max-w-md max-h-[80vh] rounded-t-3xl sm:rounded-3xl p-6 safe-bottom animate-slide-up shadow-2xl flex flex-col">
+        <div class="flex items-start justify-between mb-3">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">SAP T-Code & Table 速查卡</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">點擊即可複製指令或表名</p>
+          </div>
+          <button id="close-cheatsheet-btn" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-ios-darkSub flex items-center justify-center text-slate-500">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="cheatsheet-list" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+      </div>
+    </div>
+
+    <!-- Backup & Restore Modal (#30) -->
+    <div id="backup-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white dark:bg-ios-darkCard w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 safe-bottom animate-slide-up shadow-2xl space-y-4">
+        <div class="flex items-start justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">備份與還原資料</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">匯出或還原你嘅書籤、已讀紀錄及私人筆記</p>
+          </div>
+          <button id="close-backup-btn" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-ios-darkSub flex items-center justify-center text-slate-500">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="space-y-3">
+          <button id="backup-export-btn" class="w-full py-2.5 rounded-xl bg-ios-blue text-white text-sm font-semibold active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>匯出完整備份 (.json)</span>
+          </button>
+          <label class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-ios-darkSub text-slate-800 dark:text-slate-100 text-sm font-semibold active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer border border-slate-200/70 dark:border-slate-700">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>還原備份檔案 (.json)</span>
+            <input id="backup-import-input" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- iPhone Add to Home Screen Guide Modal -->
+    <div id="pwa-guide-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white dark:bg-ios-darkCard w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 safe-bottom animate-slide-up shadow-2xl space-y-4">
+        <div class="flex items-start justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">加入 iPhone 主畫面</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">3 步將「每日閱讀」變成桌面 App</p>
+          </div>
+          <button id="close-pwa-guide-btn" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-ios-darkSub flex items-center justify-center text-slate-500">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <ol class="space-y-3 text-sm text-slate-700 dark:text-slate-200">
+          <li class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-ios-blue text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+            <span>使用 <strong>Safari</strong> 打開呢個頁面，撳底部中間嘅 <strong>「分享」</strong> 圖示。</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-ios-blue text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+            <span>向下拉揀 <strong>「加入主畫面」</strong>（Add to Home Screen）。</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-ios-blue text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+            <span>右上角按 <strong>「新增」</strong>，以後喺桌面一撳就可以全螢幕閱讀。</span>
+          </li>
+        </ol>
+        <button id="pwa-guide-done-btn" class="w-full py-2.5 rounded-xl bg-ios-blue text-white text-sm font-semibold active:scale-[0.98] transition">知道咗</button>
+      </div>
+    </div>
+
+    <!-- Loading Overlay when generating next article -->
+    <div id="loading-overlay" class="fixed inset-0 z-[60] hidden bg-black/40 backdrop-blur-sm flex items-center justify-center p-6">
+      <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-6 max-w-xs w-full text-center shadow-2xl">
+        <div class="w-10 h-10 border-4 border-ios-blue/25 border-t-ios-blue rounded-full animate-spin mx-auto mb-3"></div>
+        <p class="font-bold text-slate-900 dark:text-white text-sm">正在為你撰寫下一篇文章...</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" id="loading-subtext">根據你嘅要求整理重點中</p>
+      </div>
+    </div>
+
+    <!-- Toast Notification (replaces alert) -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[70] hidden px-4 py-2.5 rounded-full bg-slate-900/90 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-semibold shadow-lg transition-all whitespace-nowrap"></div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // Definitions: 7 SAP Modules, 15 News Topics & Initial Seed Articles
+    // =========================================================================
+    const SAP_MODULES = [
+      { key: 'ALL', label: '全部', badgeClass: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200' },
+      { key: 'HRIS', label: 'HRIS', badgeClass: 'bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300' },
+      { key: 'SD', label: 'SD', badgeClass: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' },
+      { key: 'MM', label: 'MM', badgeClass: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' },
+      { key: 'FI', label: 'FI', badgeClass: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' },
+      { key: 'CO', label: 'CO', badgeClass: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300' },
+      { key: 'PP', label: 'PP', badgeClass: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300' },
+      { key: 'CROSS', label: '跨模組', badgeClass: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300' }
+    ];
+
+    function getModuleMeta(key) {
+      return SAP_MODULES.find(m => m.key === key) || SAP_MODULES[SAP_MODULES.length - 1];
+    }
+
+    const NEWS_TOPICS = [
+      { key: 'ALL', shortLabel: '全部', label: '全部主題', badgeClass: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200' },
+      { key: 'HK_POL', shortLabel: '香港政經民生', label: '香港政治、經濟及民生', badgeClass: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300' },
+      { key: 'HK_PROP', shortLabel: '香港樓市', label: '香港樓市及房地產發展', badgeClass: 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300' },
+      { key: 'CN_POL', shortLabel: '中國政經', label: '中國政治及經濟發展', badgeClass: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' },
+      { key: 'INTL_POL', shortLabel: '國際地緣', label: '國際政治及地緣局勢', badgeClass: 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300' },
+      { key: 'FIN_MKT', shortLabel: '全球金融', label: '全球金融市場及股票投資', badgeClass: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' },
+      { key: 'MACRO', shortLabel: '利率通脹', label: '全球經濟、利率及通脹', badgeClass: 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300' },
+      { key: 'AI_TECH', shortLabel: 'AI 科技', label: '人工智能（AI）及科技發展', badgeClass: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' },
+      { key: 'TRADE', shortLabel: '國際貿易', label: '國際貿易、關稅及供應鏈', badgeClass: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300' },
+      { key: 'DX_IT', shortLabel: '數碼轉型', label: '企業數碼轉型及資訊科技', badgeClass: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300' },
+      { key: 'SAP_ERP', shortLabel: 'SAP/ERP', label: 'SAP、ERP及企業管理系統', badgeClass: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300' },
+      { key: 'HEALTH', shortLabel: '醫療健康', label: '醫療健康及醫療用品產業', badgeClass: 'bg-lime-100 text-lime-700 dark:bg-lime-900/40 dark:text-lime-300' },
+      { key: 'CYBER', shortLabel: '網絡安全', label: '網絡安全及數據私隱', badgeClass: 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300' },
+      { key: 'ENERGY', shortLabel: '新能源EV', label: '新能源、電動車及環境政策', badgeClass: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' },
+      { key: 'CRYPTO', shortLabel: '加密金融', label: '加密貨幣、區塊鏈及金融科技', badgeClass: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' },
+      { key: 'JOBS', shortLabel: '職場趨勢', label: '就業市場、職場趨勢及未來技能', badgeClass: 'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/40 dark:text-fuchsia-300' }
+    ];
+
+    function getNewsTopicMeta(key) {
+      return NEWS_TOPICS.find(t => t.key === key) || NEWS_TOPICS[0];
+    }
+
+    const INITIAL_ARTICLES = [
+      // --- 7 SAP Modules (2026-12-28) ---
+      {
+        id: 'sap-20261228-hris',
+        tab: 'sap',
+        module: 'HRIS',
+        category: 'SuccessFactors',
+        date: '2026-12-28',
+        readTime: '3 分鐘閱讀',
+        title: 'SuccessFactors Employee Central 與 S/4HANA 組織架構同步',
+        summary: '掌握核心 HR 數據點樣透過 BIB 機制同步到 ERP 嘅成本中心與人員主檔。',
+        sections: [
+          { heading: '核心概念', body: '喺雲端 HRIS 時代，Employee Central (EC) 係員工資料嘅唯一真相來源 (Single Source of Truth)，再透過 Business Integration Builder (BIB) 同步返 S/4HANA 嘅 Mini Master。' },
+          { heading: '實務流程 / T-Code / 關鍵表格', body: '常用交易碼包括 PA30、PPOME、SLG1（睇同步 Error Log）；關鍵表格有 PA0001、PA0002、HRP1000。' },
+          { heading: 'BA 常見痛點與檢查清單', body: '最常見問題係 EC 同 ERP 嘅 Cost Center 代碼唔一致、或者 Effective Date 重疊導致寫入失敗。' },
+          { heading: '小測驗 / 思考題', body: '如果員工月中轉部門，Cost Center 應該跟邊一日生效？' }
+        ]
+      },
+      {
+        id: 'sap-20261228-sd',
+        tab: 'sap',
+        module: 'SD',
+        category: 'O2C',
+        date: '2026-12-28',
+        readTime: '3 分鐘閱讀',
+        title: 'SD 定價程序 (Pricing Procedure) 條件技術拆解',
+        summary: '快速理解 Access Sequence、Condition Type 同 Condition Record 點樣計出最終售價。',
+        sections: [
+          { heading: '核心概念', body: 'SAP SD 定價係建基於 Condition Technique：Pricing Procedure 決定步驟順序，每個 Condition Type 透過 Access Sequence 搵出對應價格。' },
+          { heading: '實務流程 / T-Code / 關鍵表格', body: '設定用 V/08（Pricing Procedure）、VK11/VK12（維護價格）；S/4HANA 價格條件表已整合入 PRCD_ELEMENTS。' },
+          { heading: 'BA 常見痛點與檢查清單', body: '如果 Sales Order 搵唔到價錢，記得睇 Pricing Analysis（條件分析），檢查係咪漏咗 Exclusive 剔選或者日期過期。' },
+          { heading: '小測驗 / 思考題', body: 'Subtotal 同 Account Key 喺定價程序入面分別負責咩角色？' }
+        ]
+      },
+      {
+        id: 'sap-20261228-mm',
+        tab: 'sap',
+        module: 'MM',
+        category: 'P2P',
+        date: '2026-12-28',
+        readTime: '3 分鐘閱讀',
+        title: 'SAP 三單匹配 (3-Way Matching) 與 GR/IR 清帳核心邏輯',
+        summary: '深入理解採購單 (PO)、收貨 (MIGO) 與發票校驗 (MIRO) 之間嘅會計分錄與差異處理。',
+        sections: [
+          { heading: '核心概念', body: '三單匹配確保「買咗幾多、收到幾多、俾幾多錢」三者一致。MIGO 同 MIRO 中間靠 GR/IR (Goods Receipt/Invoice Receipt) 過渡帳戶銜接。' },
+          { heading: '實務流程 / T-Code / 關鍵表格', body: 'ME21N 建 PO → MIGO 收貨（Dr 存貨 / Cr GR/IR）→ MIRO 發票（Dr GR/IR / Cr 供應商）。常用表：EKKO、EKPO、EKBE。' },
+          { heading: 'BA 常見痛點與檢查清單', body: '收貨同發票價差大過 Tolerance Key (OBD6/OMR6) 會鎖死 Payment Block；月底要用 F.13 自動清帳。' },
+          { heading: '小測驗 / 思考題', body: '如果收貨價係 $100，發票係 $105，而存貨已經全部賣晒，差額會入去邊個科目？' }
+        ]
+      },
+      {
+        id: 'sap-20261228-fi',
+        tab: 'sap',
+        module: 'FI',
+        category: 'S/4HANA Finance',
+        date: '2026-12-28',
+        readTime: '3 分鐘閱讀',
+        title: 'ACDOCA 統一會計憑證表點樣改變 FI 月結速度',
+        summary: '比較 ECC 多表對帳與 S/4HANA Universal Journal 嘅架構優勢。',
+        sections: [
+          { heading: '核心概念', body: 'ACDOCA 將 GL、AA、CO、ML 嘅行項目合併成一張表，消除冗餘索引與合計表，實現即時報表。' },
+          { heading: '實務流程 / T-Code / 關鍵表格', body: 'FB03 睇憑證、FAGLB03 / Fiori Trial Balance 睇餘額；核心表只剩 BKPF 同 ACDOCA。' },
+          { heading: 'BA 常見痛點與檢查清單', body: '舊系統嘅 Custom Report 如果直接查 BSIS/FAGLFLEXT，升級後雖然有 Compatibility View，但仍建議改讀 ACDOCA。' },
+          { heading: '小測驗 / 思考題', body: '點解 S/4HANA 入面 BSEG 同 ACDOCA 嘅欄位數目唔完全一樣？' }
+        ]
+      },
+      {
+        id: 'sap-20261228-co',
+        tab: 'sap',
+        module: 'CO',
+        category: 'Costing',
+        date: '2026-12-28',
+        readTime: '3 分鐘閱讀',
+        title: 'Cost Center 與 Internal Order 嘅成本歸集實戰',
+        summary: '分清常規部門開支與臨時專案預算，並掌握月底分攤 (Assessment/Distribution) 概念。',
+        sections: [
+          { heading: '核心概念', body: 'Cost Center 用於追蹤長期部門開支（例如 IT、HR），Internal Order 用於追蹤有開始同結束日期嘅專案或活動。' },
+          { heading: '實務流程 / T-Code / 關鍵表格', body: 'KS01 建 Cost Center、KO01 建 Internal Order、KSU5 執行 Assessment 分攤。' },
+          { heading: 'BA 常見痛點與檢查清單', body: '記得分清楚 Distribution（保留原 Primary Cost Element）同 Assessment（用 Secondary Cost Element 打包）嘅分別。' },
+          { heading: '小測驗 / 思考題', body: '市場部搞一個為期三個月嘅展覽，應該開 Cost Center 定 Internal Order？' }
+        ]
+      },
+      {
+        id: 'sap-20261228-pp',
+        tab: 'sap',
+        module: 'PP',
+        category: 'MRP Live',
+        date: '2026-12-28',
+        readTime: '3 分鐘閱讀',
+        title: 'MRP Live (MD01N) 點樣加速物料需求計劃運算',
+        summary: '了解 S/4HANA 下 MRP 點樣直接喺 HANA 記憶體運算並減少鎖表問題。',
+        sections: [
+          { heading: '核心概念', body: 'MRP Live 將傳統 ABAP 層逐層運算改為 Push-down 去 HANA 資料庫層，大幅縮短排程時間。' },
+          { heading: '實務流程 / T-Code / 關鍵表格', body: 'MD01N 跑 MRP Live、MD04 睇 Stock/Requirements List；關鍵表：MDTB、RESB、PLAF。' },
+          { heading: 'BA 常見痛點與檢查清單', body: '部分舊 MRP Type 唔支援 Classic → Live 無縫切換，記得檢查 Planning File Entry (MD20)。' },
+          { heading: '小測驗 / 思考題', body: '點解跑完 MRP 之後，某隻原材料無自動出 Purchase Requisition？' }
+        ]
+      },
+      {
+        id: 'sap-20261228-cross',
+        tab: 'sap',
+        module: 'CROSS',
+        category: 'BP & CVI',
+        date: '2026-12-28',
+        readTime: '4 分鐘閱讀',
+        title: '由 ECC 升級 S/4HANA：Business Partner (BP) 整合必知重點',
+        summary: '為何傳統 XD01 / XK01 被廢除？解析 CVI 客戶供應商整合機制對業務流程嘅影響。',
+        sections: [
+          { heading: '核心概念', body: 'S/4HANA 強制統一用 Business Partner (BP) 管理客戶與供應商，同一間公司可以同時擁有 Customer Role 同 Vendor Role。' },
+          { heading: '實務流程 / T-Code / 關鍵表格', body: '統一使用 T-Code BP；關鍵表：BUT000、BUT100，透過 CVI 同步 KNA1 / LFA1。' },
+          { heading: 'BA 常見痛點與檢查清單', body: '升級前最花時間係清洗重複嘅客戶供應商資料，同對齊 Number Range（內編定外編）。' },
+          { heading: '小測驗 / 思考題', body: '點解 BP 同 Customer Number 最好保持「Same Number」設定？' }
+        ]
+      },
+      // --- 15 News Analysis Topics (2026-12-28) ---
+      {
+        id: 'news-20261228-01', tab: 'news', topic: 'HK_POL', category: '香港政治、經濟及民生', date: '2026-12-28', readTime: '3 分鐘閱讀',
+        title: '香港年底消費市道與盛事經濟成效觀察',
+        summary: '從零售數字、旅客結構轉變及商戶營運成本三個角度分析香港民生經濟走向。',
+        sections: [
+          { heading: '事件背景', body: '年末假期帶動本地及訪港人流，但市民北上消費與外遊趨勢仍持續，零售與餐飲業呈現冷暖不均。' },
+          { heading: '多角度觀點', body: '商界認為盛事有助聚人氣但需配合更精準嘅過夜消費配套；學者則指出租金與人手成本結構調整先係關鍵。' },
+          { heading: '影響分析', body: '中小企需加強數碼會員經營及差異化體驗，以應對跨區消費競爭。' }
+        ]
+      },
+      {
+        id: 'news-20261228-02', tab: 'news', topic: 'HK_PROP', category: '香港樓市及房地產發展', date: '2026-12-28', readTime: '3 分鐘閱讀',
+        title: '減息預期下香港一手與二手樓市交投分化',
+        summary: '剖析發展商定價策略、按揭負擔比率同租務回報率嘅最新變化。',
+        sections: [
+          { heading: '事件背景', body: '雖然息口見頂回落，但一手貨尾量仍高，發展商繼續以折讓價及靈活付款方法推盤。' },
+          { heading: '多角度觀點', body: '買家普遍觀望後市，傾向「租轉買」細單位；分析師預期租金上升有助支撐投資者入市意慾。' },
+          { heading: '影響分析', body: '未來一年樓市料以「量升價穩」為主，核心地段與優質配套物業抗跌力較強。' }
+        ]
+      },
+      {
+        id: 'news-20261228-03', tab: 'news', topic: 'CN_POL', category: '中國政治及經濟發展', date: '2026-12-28', readTime: '3 分鐘閱讀',
+        title: '內地擴大內需與科技自立政策並進',
+        summary: '從消費補貼、地方化債到高端製造業投資，解讀新一輪宏觀經濟訊號。',
+        sections: [
+          { heading: '事件背景', body: '面對外部貿易環境變數，內地政策更著重提振本土消費、穩定房地產預期及推動先進製造。' },
+          { heading: '多角度觀點', body: '市場期待更直接嘅財政支持措施；保守派則關注地方財政紀律與產能過剩問題。' },
+          { heading: '影響分析', body: '供應鏈自動化、新能源及國產軟硬件替代板塊仍具中長期政策支持。' }
+        ]
+      },
+      {
+        id: 'news-20261228-04', tab: 'news', topic: 'INTL_POL', category: '國際政治及地緣局勢', date: '2026-12-28', readTime: '3 分鐘閱讀',
+        title: '地緣局勢多極化對跨國企業布局嘅影響',
+        summary: '分析歐美、亞太同中東局勢如何重塑企業「友岸外包」策略。',
+        sections: [
+          { heading: '事件背景', body: '全球主要經濟體喺安全、貿易同科技標準上嘅協調難度增加，區域性結盟趨勢明顯。' },
+          { heading: '多角度觀點', body: '跨國企業一方面希望維持全球規模效應，另一方面不得不分散風險，設立多區域供應中心。' },
+          { heading: '影響分析', body: '東南亞、印度及中東成為熱門投資及轉口樞紐，但合規與地緣風險評估成本上升。' }
+        ]
+      },
+      {
+        id: 'news-20261228-05', tab: 'news', topic: 'FIN_MKT', category: '全球金融市場及股票投資', date: '2026-12-28', readTime: '3 分鐘閱讀',
+        title: '美股科技權重集中與估值波動風險',
+        summary: '解讀大型科技股盈利增長、AI 資本開支回報與資金輪動現象。',
+        sections: [
+          { heading: '事件背景', body: '全球股市今年受惠於 AI 主題同利率轉向預期，但領升股份高度集中。' },
+          { heading: '多角度觀點', body: '樂觀派認為盈利能力支持高估值；審慎派擔心市場對 AI 變現速度預期過高。' },
+          { heading: '影響分析', body: '分散配置至防禦性板塊與高息資產，有助降低單一行業回調風險。' }
+        ]
+      },
+      {
+        id: 'news-20261228-06', tab: 'news', topic: 'MACRO', category: '全球經濟、利率及通脹', date: '2026-12-28', readTime: '3 分鐘閱讀',
+        title: '各國央行減息步伐分歧下的匯率與通脹考驗',
+        summary: '比較美聯儲、歐央行與亞洲央行政策路徑對資金流向的影響。',
+        sections: [
+          { heading: '事件背景', body: '服務業通脹具黏性，加上財政赤字與關稅變數，令減息節奏變得更依賴數據。' },
+          { heading: '多角度觀點', body: '經濟學者指出「軟著陸」機會仍高，但二次通脹風險不容忽視。' },
+          { heading: '影響分析', body: '美元維持相對強勢下，新興市場企業需妥善管理外幣債務與對沖成本。' }
+        ]
+      },
+      {
+        id: 'news-20261228-07', tab: 'news', topic: 'AI_TECH', category: '人工智能（AI）及科技發展', date: '2026-12-28', readTime: '3 分鐘閱讀',
+        title: 'Agentic AI 興起：企業由「問答助手」走向「自動執行」',
+        summary: '解析多代理 AI 點樣接駁企業系統，重塑工作流程同生產力指標。',
+        sections: [
+          { heading: '事件背景', body: '新一代 AI 模型唔止識傾計，更可以規劃步驟、調用 API 同跨系統完成任務。' },
+          { heading: '多角度觀點', body: '技術團隊看好自動化潛力；治理及合規部門則關注權限控制同可審計性。' },
+          { heading: '影響分析', body: '未來競爭關鍵在於數據質素同流程整合能力，而唔只係模型本身。' }
+        ]
+      },
+      {
+        id: 'news-20261228-08', tab: 'news', topic: 'TRADE', category: '國際貿易、關稅及供應鏈', date: '2026-12-28', readTime: '3 分鐘閱讀',
+        title: '關稅變數與航運繞道下嘅供應鏈韌性策略',
+        summary: '從庫存緩衝、雙重採購到數碼追蹤，睇企業如何降低斷鏈風險。',
+        sections: [
+          { heading: '事件背景', body: '貿易壁壘升溫同航運路線不穩，令交貨期與運費波動成為常態。' },
+          { heading: '多角度觀點', body: '製造商傾向增加安全庫存，但財務部門則希望保持現金流彈性。' },
+          { heading: '影響分析', body: '「Just-in-Case」逐步取代極致嘅「Just-in-Time」，ERP 需求預測變得更重要。' }
+        ]
+      },
+      {
+        id: 'news-20261228-09', tab: 'news', topic: 'DX_IT', category: '企業數碼轉型及資訊科技', date: '2026-12-28', readTime: '3 分鐘閱讀',
+        title: 'CIO 優先事項轉向：從上雲搬遷到數據價值變現',
+        summary: '企業 IT 預算更講求 ROI，點樣平衡基建現代化與創新項目。',
+        sections: [
+          { heading: '事件背景', body: '經過幾年大規模上雲，愈來愈多企業反思雲端成本同實際業務回報。' },
+          { heading: '多角度觀點', body: 'IT 主管傾向推行 FinOps 管控成本，同時集中資源喺能直接提升營收嘅 AI 項目。' },
+          { heading: '影響分析', body: '跨部門協作同清晰的數據治理架構，決定數碼轉型係咪真正成功。' }
+        ]
+      },
+      {
+        id: 'news-20261228-10', tab: 'news', topic: 'SAP_ERP', category: 'SAP、ERP及企業管理系統', date: '2026-12-28', readTime: '3 分鐘閱讀',
+        title: 'S/4HANA 升級潮與 Clean Core 策略成企業共識',
+        summary: '點解愈來愈多企業拒絕大量 Z-code 客製化，改用 BTP 進行擴展。',
+        sections: [
+          { heading: '事件背景', body: '隨著 ECC 維護期限臨近，企業加速規劃 S/4HANA 轉型路徑。' },
+          { heading: '多角度觀點', body: '業務部門希望保留原有操作習慣；顧問則極力建議標準化以方便未來雲端升級。' },
+          { heading: '影響分析', body: '熟悉標準流程與 BTP 整合嘅 ERP Business Analyst 需求持續上升。' }
+        ]
+      },
+      {
+        id: 'news-20261228-11', tab: 'news', topic: 'HEALTH', category: '醫療健康及醫療用品產業', date: '2026-12-28', readTime: '3 分鐘閱讀',
+        title: '人口老化帶動智慧醫療同醫藥供應鏈升級',
+        summary: '遠程診症、AI 影像診斷與醫療器械合規標準嘅最新發展。',
+        sections: [
+          { heading: '事件背景', body: '全球多地面對醫療人手壓力，醫院與醫療集團加快導入數碼工具提升效率。' },
+          { heading: '多角度觀點', body: '科技有助縮短診斷時間，但病人私隱與監管審批仍然係核心門檻。' },
+          { heading: '影響分析', body: '醫療用品製造商需要更嚴格嘅批次追蹤同合規管理能力。' }
+        ]
+      },
+      {
+        id: 'news-20261228-12', tab: 'news', topic: 'CYBER', category: '網絡安全及數據私隱', date: '2026-12-28', readTime: '3 分鐘閱讀',
+        title: 'AI 驅動釣魚攻擊升級，企業強化零信任架構',
+        summary: '從身份驗證、供應鏈資安到應變演練，解讀最新防禦重點。',
+        sections: [
+          { heading: '事件背景', body: '攻擊者利用生成式 AI 製作更逼真嘅釣魚訊息與深度偽造內容，傳統防線受壓。' },
+          { heading: '多角度觀點', body: '資安專家強調「假設已被入侵」嘅零信任思維，員工培訓同樣關鍵。' },
+          { heading: '影響分析', body: '合規與資安審計已成為企業採購雲端系統嘅必要條件。' }
+        ]
+      },
+      {
+        id: 'news-20261228-13', tab: 'news', topic: 'ENERGY', category: '新能源、電動車及環境政策', date: '2026-12-28', readTime: '3 分鐘閱讀',
+        title: '電動車價格戰與儲能基建擴張並行',
+        summary: '從電池技術、充電網絡到歐美碳關稅政策，睇綠色轉型下階段。',
+        sections: [
+          { heading: '事件背景', body: '全球電動車滲透率上升，但各區補貼政策與貿易關稅令市場競爭加劇。' },
+          { heading: '多角度觀點', body: '車廠積極出海並優化供應鏈；環保政策則推動企業更重視 Scope 1–3 碳排放數據。' },
+          { heading: '影響分析', body: '儲能系統同電網升級將成為新能源產業另一增長引擎。' }
+        ]
+      },
+      {
+        id: 'news-20261228-14', tab: 'news', topic: 'CRYPTO', category: '加密貨幣、區塊鏈及金融科技', date: '2026-12-28', readTime: '3 分鐘閱讀',
+        title: '監管框架明朗化推動機構級數碼資產應用',
+        summary: '穩定幣、現實世界資產代幣化 (RWA) 同跨境結算效率提升。',
+        sections: [
+          { heading: '事件背景', body: '香港及多個主要金融中心推進虛擬資產牌照制度，吸引傳統金融機構參與。' },
+          { heading: '多角度觀點', body: '支持者看好區塊鏈降低結算成本；監管機構則重視反洗錢與投資者保護。' },
+          { heading: '影響分析', body: '金融科技正從純炒作轉向合規基礎設施與企業支付應用。' }
+        ]
+      },
+      {
+        id: 'news-20261228-15', tab: 'news', topic: 'JOBS', category: '就業市場、職場趨勢及未來技能', date: '2026-12-28', readTime: '3 分鐘閱讀',
+        title: 'AI 時代職場轉型：跨領域判斷力比單一技能更值錢',
+        summary: '解析企業招聘偏好變化，以及打工仔如何建立難以被取代嘅競爭力。',
+        sections: [
+          { heading: '事件背景', body: '基礎文書與初級編程工作受自動化影響，但結合業務理解同工具應用嘅角色反而更搶手。' },
+          { heading: '多角度觀點', body: '僱主愈來愈重視員工係咪識用 AI 提升產出，同埋溝通解難能力。' },
+          { heading: '影響分析', body: '持續學習同建立「業務 + 科技」雙軌能力，係未來職場嘅核心護城河。' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // Auto-generate Historical Archive (2026-11-01 to 2026-12-26)
+    // Ensures every single day has all 7 SAP modules + all 15 News topics
+    // =========================================================================
+    function buildHistoricalArticles(startStr = '2026-11-01', endStr = '2026-12-26') {
+      const sapTemplates = INITIAL_ARTICLES.filter(a => a.tab === 'sap');
+      const newsTemplates = INITIAL_ARTICLES.filter(a => a.tab === 'news');
+      const generated = [];
+
+      const start = new Date(`${startStr}T00:00:00`);
+      const end = new Date(`${endStr}T00:00:00`);
+
+      for (let d = new Date(end); d >= start; d.setDate(d.getDate() - 1)) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const dateStr = `${y}-${m}-${day}`;
+
+        // 7 SAP modules per day
+        sapTemplates.forEach((tpl, idx) => {
+          generated.push({
+            ...tpl,
+            id: `sap-hist-${dateStr}-${idx}`,
+            date: dateStr,
+            title: `[${dateStr}] ${tpl.title}`,
+            summary: `${dateStr} 每日速學回顧：${tpl.summary}`
+          });
+        });
+
+        // 15 News topics per day
+        newsTemplates.forEach((tpl, idx) => {
+          generated.push({
+            ...tpl,
+            id: `news-hist-${dateStr}-${idx}`,
+            date: dateStr,
+            title: `[${dateStr}] ${tpl.title}`,
+            summary: `${dateStr} 新聞分析存檔：${tpl.summary}`,
+            sections: ensureNewsAngles(tpl)
+          });
+        });
+      }
+      return generated;
+    }
+
+    // Ensure every News Analysis article has MBA, Data Science, CEO, Project Manager & Financial Stock Market angles
+    function ensureNewsAngles(article) {
+      if (article.tab !== 'news') return article.sections;
+      const hasDeepTheory = article.sections.some(s => s.body && s.body.includes('【理論框架】'));
+      if (hasDeepTheory) return article.sections;
+
+      const baseBg = article.sections[0]?.body || article.summary;
+      const baseView = article.sections[1]?.body || '';
+      const baseImpact = article.sections[2]?.body || '';
+
+      return [
+        {
+          heading: '事件背景',
+          body: `${baseBg}\n\n【核心脈絡】此趨勢反映宏觀結構與微觀商業行為的交互作用，直接影響企業定價能力、成本結構與資本配置效率。`
+        },
+        {
+          heading: 'MBA 角度分析',
+          body: `【理論框架】運用 Porter's Five Forces（五力分析）、VRIO 模型與 Unit Economics（單位經濟學）拆解：${baseView}\n\n【日常商業例子】就好似香港常見嘅連鎖咖啡店面對租金與北上消費壓力時，單靠加價會流失顧客，反而透過 App 訂閱制（提升 Switching Cost 與 LTV）同差異化季節產品，先可以重塑護城河與毛利率。`
+        },
+        {
+          heading: 'Data Science 角度分析',
+          body: `【理論框架】結合時間序列分解（Time-Series Decomposition：趨勢 Trend、季節性 Seasonality、雜訊 Noise）、因果推論（Causal Inference）與 Bayesian 更新思維：${baseImpact}\n\n【日常數據例子】例如零售品牌唔會只睇「上月總營業額」（滯後指標），而會建立 Dashboard 監測「App 打開率、購物車放棄率、回購週期」等先行指標（Leading Indicators），並用 A/B Testing 驗證推廣活動嘅真實增量回報（Incremental Lift）。`
+        },
+        {
+          heading: '出色 CEO 角度分析',
+          body: `【理論框架】基於 Strategic Trade-offs（策略取捨）、Ambidextrous Organization（雙元組織：同時探索新業務與優化舊業務）與資本配置法則（Capital Allocation）。\n\n【日常管理例子】好似跨國企業推行轉型時，優秀 CEO 唔會要求所有部門平均分配資源，而係果斷將 70% 預算守住核心現金牛業務、20% 投資相鄰增長點、10% 押注 AI 實驗，並每週用清晰嘅 North Star Metric 對齊高管團隊。`
+        },
+        {
+          heading: 'Project Manager 角度分析',
+          body: `【理論框架】運用 PMI 鐵三角（Scope / Time / Cost）、關鍵路徑法（Critical Path Method, CPM）、Risk Register（風險登記冊）與 RACI 權責矩陣，確保變化可落地執行。\n\n【日常專案例子】例如公司升級 SAP 系統或者推出新數碼產品時，PM 會先鎖定 MVP 範圍防止 Scope Creep，預留 15% Buffer 應對數據清洗延誤，並透過每週 RAID Log（Risks, Assumptions, Issues, Dependencies）提早暴露跨部門樽頸。`
+        },
+        {
+          heading: '金融股市洞察（Financial & Stock Market Insight）',
+          body: `【理論框架】從現金流折現（DCF）、預期差（Expectations Gap）、板塊估值倍數（Forward P/E vs PEG）與流動性週期（Liquidity Cycle）切入分析。\n\n【日常投資例子】就好似業績期見到一間科技股「盈利升 20% 但股價反而跌」，原因往往係市場早已將 25% 增長 Price-in（預期差）。專業投資者會同時檢視自由現金流（FCF Yield）與資產負債表穩健度，並透過股債或高息防禦股對沖宏觀利率波動。`
+        }
+      ];
+    }
+
+    function exportRangeArticles(startStr = '2026-11-01', endStr = '2026-12-26') {
+      const targetTab = state.activeTab === 'news' ? 'news' : 'sap';
+      const filtered = state.articles.filter(
+        a => a.tab === targetTab && a.date >= startStr && a.date <= endStr
+      );
+      if (filtered.length === 0) {
+        showToast('呢段日期未有可匯出嘅資料');
+        return;
+      }
+      const blob = new Blob([JSON.stringify(filtered, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `daily_reader_${targetTab}_${startStr}_to_${endStr}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast(`已匯出 ${filtered.length} 篇文章 (${startStr} 至 ${endStr})`);
+    }
+
+    // =========================================================================
+    // State Management (persisted in localStorage)
+    // =========================================================================
+    const STORAGE_KEYS = {
+      articles: 'daily_reader_articles_v7',
+      savedIds: 'daily_reader_saved_v3',
+      readIds: 'daily_reader_read_v1',
+      notes: 'daily_reader_notes_v1',
+      scrollPos: 'daily_reader_scroll_v1',
+      theme: 'daily_reader_theme_v1',
+      fontSize: 'daily_reader_font_size_v1',
+      bannerDismissed: 'daily_reader_banner_dismissed_v1',
+      lastRefreshSlot: 'daily_reader_last_refresh_slot_v1'
+    };
+
+    const REFRESH_HOURS = [7, 12, 18]; // 07:00, 12:00, 18:00
+
+    function getCurrentRefreshSlot(now = new Date()) {
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const hour = now.getHours();
+
+      let slotHour = null;
+      for (const h of REFRESH_HOURS) {
+        if (hour >= h) slotHour = h;
+      }
+      if (slotHour === null) {
+        // Before 07:00 -> belongs to previous day's 18:00 slot
+        const prev = new Date(now);
+        prev.setDate(prev.getDate() - 1);
+        const py = prev.getFullYear();
+        const pm = String(prev.getMonth() + 1).padStart(2, '0');
+        const pd = String(prev.getDate()).padStart(2, '0');
+        return { key: `${py}-${pm}-${pd}@18:00`, label: '18:00' };
+      }
+      const hh = String(slotHour).padStart(2, '0');
+      return { key: `${y}-${m}-${d}@${hh}:00`, label: `${hh}:00` };
+    }
+
+    function updateAutoRefreshStatusUI() {
+      const el = document.getElementById('auto-refresh-status');
+      if (!el) return;
+      const lastSlot = localStorage.getItem(STORAGE_KEYS.lastRefreshSlot) || '';
+      const timeText = lastSlot.includes('@') ? lastSlot.split('@')[1] : '待更新';
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span><span>已於 ${escapeHtml(timeText)} 更新 · 排程 07:00 / 12:00 / 18:00</span>`;
+    }
+
+    function checkScheduledRefresh(force = false) {
+      const slot = getCurrentRefreshSlot();
+      const lastSlot = localStorage.getItem(STORAGE_KEYS.lastRefreshSlot);
+      if (force || lastSlot !== slot.key) {
+        localStorage.setItem(STORAGE_KEYS.lastRefreshSlot, slot.key);
+        document.getElementById('current-date-label').textContent = formatTodayLabel();
+        renderFeed();
+        updateAutoRefreshStatusUI();
+        if (lastSlot && lastSlot !== slot.key) {
+          showToast(`已自動更新 (${slot.label} 排程)`);
+        }
+      } else {
+        updateAutoRefreshStatusUI();
+      }
+    }
+
+    const ALL_SEED_ARTICLES = [
+      ...INITIAL_ARTICLES.map(a => a.tab === 'news' ? { ...a, sections: ensureNewsAngles(a) } : a),
+      ...buildHistoricalArticles('2026-11-01', '2026-12-26')
+    ];
+
+    let state = {
+      activeTab: 'sap', // 'sap' | 'news' | 'saved'
+      activeModule: 'ALL', // 'ALL' | 'HRIS' | 'SD' | 'MM' | 'FI' | 'CO' | 'PP' | 'CROSS'
+      activeNewsTopic: 'ALL', // 'ALL' | one of NEWS_TOPICS keys
+      selectedDate: 'ALL', // 'ALL' | 'YYYY-MM-DD'
+      searchQuery: '',
+      activeAngleFilter: 'ALL',
+      articles: JSON.parse(localStorage.getItem(STORAGE_KEYS.articles) || 'null') || ALL_SEED_ARTICLES,
+      savedIds: JSON.parse(localStorage.getItem(STORAGE_KEYS.savedIds) || '[]'),
+      readIds: JSON.parse(localStorage.getItem(STORAGE_KEYS.readIds) || '[]'),
+      notes: JSON.parse(localStorage.getItem(STORAGE_KEYS.notes) || '{}'),
+      scrollPos: JSON.parse(localStorage.getItem(STORAGE_KEYS.scrollPos) || '{}'),
+      theme: localStorage.getItem(STORAGE_KEYS.theme) || 'light',
+      fontSize: parseInt(localStorage.getItem(STORAGE_KEYS.fontSize) || '16', 10), // px
+      currentArticleId: null
+    };
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.articles, JSON.stringify(state.articles));
+      localStorage.setItem(STORAGE_KEYS.savedIds, JSON.stringify(state.savedIds));
+      localStorage.setItem(STORAGE_KEYS.readIds, JSON.stringify(state.readIds));
+      localStorage.setItem(STORAGE_KEYS.notes, JSON.stringify(state.notes));
+      localStorage.setItem(STORAGE_KEYS.scrollPos, JSON.stringify(state.scrollPos));
+      localStorage.setItem(STORAGE_KEYS.theme, state.theme);
+      localStorage.setItem(STORAGE_KEYS.fontSize, String(state.fontSize));
+    }
+
+    const SAP_CHEATSHEET = [
+      { code: 'ME21N', desc: '建立採購單 (Purchase Order)', module: 'MM' },
+      { code: 'MIGO', desc: '收貨 / 發貨 / 庫存移動', module: 'MM' },
+      { code: 'MIRO', desc: '供應商發票校驗 (3-Way Matching)', module: 'MM/FI' },
+      { code: 'ACDOCA', desc: 'S/4HANA Universal Journal 統一憑證表', module: 'FI/CO' },
+      { code: 'BP', desc: '統一管理客戶與供應商主檔 (取代 XD01/XK01)', module: 'CROSS' },
+      { code: 'V/08', desc: '設定 SD 定價程序 (Pricing Procedure)', module: 'SD' },
+      { code: 'PRCD_ELEMENTS', desc: 'S/4HANA 價格條件表', module: 'SD' },
+      { code: 'MD01N', desc: 'MRP Live 物料需求計劃運算', module: 'PP' },
+      { code: 'KS01 / KO01', desc: '建立 Cost Center / Internal Order', module: 'CO' },
+      { code: 'PA30 / SLG1', desc: 'HRIS 員工主檔 / 同步錯誤紀錄', module: 'HRIS' }
+    ];
+
+    function renderModulePills() {
+      const bar = document.getElementById('sap-module-bar');
+      const container = document.getElementById('module-filter-pills');
+      if (state.activeTab !== 'sap') {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+
+      let sapArticles = state.articles.filter(a => a.tab === 'sap');
+      if (state.selectedDate !== 'ALL') {
+        sapArticles = sapArticles.filter(a => a.date === state.selectedDate);
+      }
+
+      container.innerHTML = SAP_MODULES.map(m => {
+        const count = m.key === 'ALL'
+          ? sapArticles.length
+          : sapArticles.filter(a => a.module === m.key).length;
+        const isActive = state.activeModule === m.key;
+        const activeClasses = 'bg-ios-blue text-white shadow-sm border-ios-blue';
+        const idleClasses = 'bg-white dark:bg-ios-darkCard text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-ios-darkSub';
+
+        return `
+          <button
+            onclick="setModuleFilter('${m.key}')"
+            class="shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-semibold border transition active:scale-95 whitespace-nowrap ${isActive ? activeClasses : idleClasses}"
+          >
+            ${escapeHtml(m.label)} <span class="${isActive ? 'text-blue-100' : 'text-slate-400 dark:text-slate-500'} ml-0.5">(${count})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setModuleFilter(moduleKey) {
+      state.activeModule = moduleKey;
+      renderFeed();
+    }
+
+    function setNewsTopicFilter(topicKey) {
+      state.activeNewsTopic = topicKey;
+      renderFeed();
+    }
+
+    function renderNewsTopicPills() {
+      const bar = document.getElementById('news-topic-bar');
+      const container = document.getElementById('news-filter-pills');
+      const badge = document.getElementById('news-today-badge');
+      if (state.activeTab !== 'news') {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      if (badge) {
+        badge.textContent = state.selectedDate === 'ALL' ? '全部日期' : state.selectedDate;
+      }
+
+      let newsArticles = state.articles.filter(a => a.tab === 'news');
+      if (state.selectedDate !== 'ALL') {
+        newsArticles = newsArticles.filter(a => a.date === state.selectedDate);
+      }
+
+      container.innerHTML = NEWS_TOPICS.map(t => {
+        const count = t.key === 'ALL'
+          ? newsArticles.length
+          : newsArticles.filter(a => a.topic === t.key).length;
+        const isActive = state.activeNewsTopic === t.key;
+        const activeClasses = 'bg-orange-500 text-white shadow-sm border-orange-500';
+        const idleClasses = 'bg-white dark:bg-ios-darkCard text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-ios-darkSub';
+
+        return `
+          <button
+            onclick="setNewsTopicFilter('${t.key}')"
+            class="shrink-0 px-3 py-1.5 rounded-full text-[12px] font-semibold border transition active:scale-95 whitespace-nowrap ${isActive ? activeClasses : idleClasses}"
+          >
+            ${escapeHtml(t.shortLabel)} <span class="${isActive ? 'text-orange-100' : 'text-slate-400 dark:text-slate-500'} ml-0.5">(${count})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setDateFilter(dateStr) {
+      state.selectedDate = dateStr || 'ALL';
+      renderFeed();
+    }
+
+    function renderDateFilterBar() {
+      const bar = document.getElementById('date-filter-bar');
+      const picker = document.getElementById('date-picker-input');
+      const pillsEl = document.getElementById('date-quick-pills');
+      const sapTodayBadge = document.getElementById('sap-today-badge');
+
+      if (state.activeTab === 'saved') {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+
+      picker.value = state.selectedDate === 'ALL' ? '' : state.selectedDate;
+      if (sapTodayBadge) {
+        sapTodayBadge.textContent = state.selectedDate === 'ALL' ? '全部日期' : state.selectedDate;
+      }
+
+      // Collect unique dates for the current tab, sorted newest first
+      const uniqueDates = Array.from(
+        new Set(state.articles.filter(a => a.tab === state.activeTab).map(a => a.date))
+      ).sort((a, b) => b.localeCompare(a));
+
+      const allActive = state.selectedDate === 'ALL';
+      const activeCls = 'bg-ios-blue text-white border-ios-blue shadow-sm';
+      const idleCls = 'bg-slate-100 dark:bg-ios-darkSub text-slate-600 dark:text-slate-300 border-transparent';
+
+      pillsEl.innerHTML = [
+        `<button onclick="setDateFilter('ALL')" class="shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold border transition active:scale-95 whitespace-nowrap ${allActive ? activeCls : idleCls}">全部</button>`,
+        ...uniqueDates.map(d => {
+          const isActive = state.selectedDate === d;
+          return `<button onclick="setDateFilter('${d}')" class="shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold border transition active:scale-95 whitespace-nowrap ${isActive ? activeCls : idleCls}">${escapeHtml(d)}</button>`;
+        })
+      ].join('');
+    }
+
+    function renderFeed() {
+      const feedEl = document.getElementById('article-feed');
+      const emptyEl = document.getElementById('saved-empty-state');
+      const dateEmptyEl = document.getElementById('date-empty-state');
+      const dateEmptyTitle = document.getElementById('date-empty-title');
+      const genCard = document.getElementById('feed-generator-card');
+      const headerTitle = document.getElementById('header-title');
+      const genSubtitle = document.getElementById('gen-subtitle');
+      const batchBtn = document.getElementById('generate-all-7-btn');
+      const batchNewsBtn = document.getElementById('generate-all-15-news-btn');
+      const badge = document.getElementById('saved-count-badge');
+
+      // Update saved count badge
+      if (state.savedIds.length > 0) {
+        badge.textContent = state.savedIds.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      // Header title & generator visibility
+      if (state.activeTab === 'sap') {
+        headerTitle.textContent = '每日SAP速學';
+        genSubtitle.textContent = state.activeModule === 'ALL'
+          ? '由 AI 為 ERP BA 即時撰寫下一篇 SAP 速學筆記'
+          : `正在針對「${getModuleMeta(state.activeModule).label}」模組產生深度筆記`;
+        genCard.classList.remove('hidden');
+        batchBtn.classList.remove('hidden');
+        batchNewsBtn.classList.add('hidden');
+      } else if (state.activeTab === 'news') {
+        headerTitle.textContent = '每日新聞多角度分析';
+        genSubtitle.textContent = state.activeNewsTopic === 'ALL'
+          ? '由 AI 為你剖析下一則全球焦點新聞'
+          : `正在針對「${getNewsTopicMeta(state.activeNewsTopic).shortLabel}」產生多角度分析`;
+        genCard.classList.remove('hidden');
+        batchBtn.classList.add('hidden');
+        batchNewsBtn.classList.remove('hidden');
+      } else {
+        headerTitle.textContent = '已儲存';
+        genCard.classList.add('hidden');
+      }
+      // Render module filter pill bar, news 15-topic bar & date filter bar
+      renderModulePills();
+      renderNewsTopicPills();
+      renderDateFilterBar();
+
+      // Sync segmented & bottom tab styles
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        if (active) {
+          btn.className = 'tab-btn py-1.5 rounded-lg transition-all bg-white dark:bg-ios-darkCard text-slate-900 dark:text-white shadow-sm flex items-center justify-center gap-1';
+        } else {
+          btn.className = 'tab-btn py-1.5 rounded-lg transition-all text-slate-600 dark:text-slate-400 flex items-center justify-center gap-1';
+        }
+      });
+      document.querySelectorAll('.bottom-tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = active
+          ? 'bottom-tab-btn flex flex-col items-center gap-0.5 text-ios-blue'
+          : 'bottom-tab-btn flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400';
+      });
+
+      // Filter articles
+      let filtered = [];
+      if (state.activeTab === 'saved') {
+        filtered = state.articles.filter(a => state.savedIds.includes(a.id));
+      } else if (state.activeTab === 'sap') {
+        filtered = state.articles.filter(a => a.tab === 'sap');
+        if (state.selectedDate !== 'ALL') {
+          filtered = filtered.filter(a => a.date === state.selectedDate);
+        }
+        if (state.activeModule !== 'ALL') {
+          filtered = filtered.filter(a => a.module === state.activeModule);
+        }
+      } else {
+        filtered = state.articles.filter(a => a.tab === 'news');
+        if (state.selectedDate !== 'ALL') {
+          filtered = filtered.filter(a => a.date === state.selectedDate);
+        }
+        if (state.activeNewsTopic !== 'ALL') {
+          filtered = filtered.filter(a => a.topic === state.activeNewsTopic);
+        }
+      }
+
+      // Full-text keyword search (#1)
+      if (state.searchQuery.trim()) {
+        const q = state.searchQuery.trim().toLowerCase();
+        filtered = filtered.filter(a =>
+          (a.title || '').toLowerCase().includes(q) ||
+          (a.summary || '').toLowerCase().includes(q) ||
+          (a.category || '').toLowerCase().includes(q) ||
+          (a.sections || []).some(s => (s.body || '').toLowerCase().includes(q))
+        );
+      }
+
+      // Update Daily Reading Progress Bar (#2)
+      const progressTotal = filtered.length;
+      const progressRead = filtered.filter(a => state.readIds.includes(a.id)).length;
+      const pct = progressTotal > 0 ? Math.round((progressRead / progressTotal) * 100) : 0;
+      const progLabel = document.getElementById('reading-progress-label');
+      const progBar = document.getElementById('reading-progress-bar');
+      if (progLabel && progBar) {
+        progLabel.textContent = `進度：${progressRead} / ${progressTotal} 已讀 (${pct}%)`;
+        progBar.style.width = `${pct}%`;
+      }
+
+      if (filtered.length === 0) {
+        feedEl.innerHTML = '';
+        if (state.activeTab === 'saved') {
+          emptyEl.classList.remove('hidden');
+          dateEmptyEl.classList.add('hidden');
+        } else {
+          emptyEl.classList.add('hidden');
+          if (dateEmptyTitle) {
+            dateEmptyTitle.textContent = state.selectedDate !== 'ALL'
+              ? `${state.selectedDate} 未有相關文章`
+              : '未有符合搜尋或篩選條件嘅文章';
+          }
+          dateEmptyEl.classList.remove('hidden');
+        }
+        lucide.createIcons();
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      dateEmptyEl.classList.add('hidden');
+
+      feedEl.innerHTML = filtered.map(article => {
+        const isSaved = state.savedIds.includes(article.id);
+        const isRead = state.readIds.includes(article.id);
+        let tagColor = 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300';
+        let tagLabel = article.category;
+
+        if (article.tab === 'sap' && article.module) {
+          const meta = getModuleMeta(article.module);
+          tagColor = meta.badgeClass;
+          tagLabel = meta.label;
+        } else if (article.tab === 'news' && article.topic) {
+          const tMeta = getNewsTopicMeta(article.topic);
+          tagColor = tMeta.badgeClass;
+          tagLabel = tMeta.shortLabel;
+        }
+
+        return `
+          <article
+            onclick="openArticle('${article.id}')"
+            class="bg-white dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/60 dark:border-slate-800 active:scale-[0.985] transition cursor-pointer ${isRead ? 'opacity-80' : ''}"
+          >
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${tagColor}">${escapeHtml(tagLabel)}</span>
+                ${isRead ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">已讀</span>' : ''}
+                <span class="text-[11px] text-slate-400 dark:text-slate-500">${escapeHtml(article.date)}</span>
+              </div>
+              <button
+                onclick="event.stopPropagation(); toggleBookmark('${article.id}')"
+                class="p-1.5 -mr-1.5 rounded-full text-slate-400 hover:text-ios-blue transition"
+                title="儲存"
+              >
+                <i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? 'fill-ios-blue text-ios-blue' : ''}"></i>
+              </button>
+            </div>
+            <h2 class="text-[16px] font-bold text-slate-900 dark:text-white leading-snug mb-1.5">${escapeHtml(article.title)}</h2>
+            <p class="text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">${escapeHtml(article.summary)}</p>
+            <div class="mt-3 flex items-center justify-between text-[11px] font-medium text-slate-400 dark:text-slate-500">
+              <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i>${escapeHtml(article.readTime)}</span>
+              <span class="text-ios-blue font-semibold flex items-center gap-0.5">閱讀全文 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // Reader Modal & Bookmarks
+    // =========================================================================
+    function openArticle(id) {
+      const article = state.articles.find(a => a.id === id);
+      if (!article) return;
+      state.currentArticleId = id;
+      state.activeAngleFilter = 'ALL';
+
+      // Mark as read (#2)
+      if (!state.readIds.includes(id)) {
+        state.readIds.push(id);
+        saveState();
+        renderFeed();
+      }
+
+      document.getElementById('reader-category').textContent = article.tab === 'sap' && article.module
+        ? `${getModuleMeta(article.module).label} · ${article.category}`
+        : article.category;
+      document.getElementById('reader-category').className = article.tab === 'sap' && article.module
+        ? `px-2.5 py-1 rounded-full text-[11px] font-bold ${getModuleMeta(article.module).badgeClass}`
+        : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300';
+
+      document.getElementById('reader-date').textContent = article.date;
+      document.getElementById('reader-readtime').textContent = article.readTime;
+      document.getElementById('reader-title').textContent = article.title;
+
+      // Angle filter pills for News (#13)
+      const angleBar = document.getElementById('reader-angle-filter');
+      if (article.tab === 'news' && article.sections.length > 1) {
+        angleBar.classList.remove('hidden');
+        const renderAnglePills = () => {
+          angleBar.innerHTML = [
+            `<button onclick="setReaderAngle('ALL')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border ${state.activeAngleFilter === 'ALL' ? 'bg-orange-500 text-white border-orange-500' : 'bg-white dark:bg-ios-darkCard text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}">全部角度</button>`,
+            ...article.sections.map((s, idx) =>
+              `<button onclick="setReaderAngle('${idx}')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border ${String(state.activeAngleFilter) === String(idx) ? 'bg-orange-500 text-white border-orange-500' : 'bg-white dark:bg-ios-darkCard text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}">${escapeHtml(s.heading.split('（')[0])}</button>`
+            )
+          ].join('');
+        };
+        window.setReaderAngle = (val) => {
+          state.activeAngleFilter = val;
+          renderAnglePills();
+          renderReaderSections(article);
+        };
+        renderAnglePills();
+      } else {
+        angleBar.classList.add('hidden');
+      }
+
+      renderReaderSections(article);
+
+      // Load personal note (#4)
+      document.getElementById('reader-note-input').value = state.notes[id] || '';
+
+      // Related reads (#23)
+      const relatedWrap = document.getElementById('reader-related-wrap');
+      const related = state.articles
+        .filter(a => a.id !== id && a.tab === article.tab && (article.module ? a.module === article.module : a.topic === article.topic))
+        .slice(0, 3);
+      if (related.length > 0) {
+        relatedWrap.innerHTML = `
+          <p class="text-xs font-bold text-slate-500 dark:text-slate-400">相關文章推薦</p>
+          <div class="space-y-2">
+            ${related.map(r => `
+              <button onclick="openArticle('${r.id}')" class="w-full text-left p-3 rounded-xl bg-white dark:bg-ios-darkCard border border-slate-200/70 dark:border-slate-800 active:scale-[0.98] transition">
+                <p class="text-[11px] text-slate-400">${escapeHtml(r.date)}</p>
+                <p class="text-xs font-bold text-slate-800 dark:text-slate-100 line-clamp-1 mt-0.5">${escapeHtml(r.title)}</p>
+              </button>
+            `).join('')}
+          </div>`;
+      } else {
+        relatedWrap.innerHTML = '';
+      }
+
+      updateReaderBookmarkIcon();
+      document.getElementById('reader-modal').classList.remove('hidden');
+      const scroller = document.getElementById('reader-scroll-container');
+      scroller.scrollTop = state.scrollPos[id] || 0;
+      document.body.style.overflow = 'hidden';
+    }
+
+    function renderReaderSections(article) {
+      const contentEl = document.getElementById('reader-content');
+      contentEl.style.fontSize = `${state.fontSize}px`;
+      const sectionsToShow = state.activeAngleFilter === 'ALL'
+        ? article.sections
+        : [article.sections[parseInt(state.activeAngleFilter, 10)]].filter(Boolean);
+      contentEl.innerHTML = sectionsToShow.map(sec => `
+        <section>
+          <h3 class="text-[0.95em] font-bold text-ios-blue dark:text-blue-400 mb-2 flex items-center gap-2">
+            <span class="w-1 h-4 bg-ios-blue rounded-full inline-block"></span>
+            ${escapeHtml(sec.heading)}
+          </h3>
+          <div class="whitespace-pre-line text-slate-800 dark:text-slate-200 leading-[1.78]">${escapeHtml(sec.body)}</div>
+        </section>
+      `).join('');
+    }
+
+    function closeReader() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('reader-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function switchAdjacentArticle(dir) {
+      const list = state.articles.filter(a => a.tab === (state.articles.find(x => x.id === state.currentArticleId)?.tab || state.activeTab));
+      const idx = list.findIndex(a => a.id === state.currentArticleId);
+      if (idx === -1) return;
+      const next = list[idx + dir];
+      if (next) openArticle(next.id);
+      else showToast(dir > 0 ? '已經係最後一篇' : '已經係最新一篇');
+    }
+
+    function toggleTTS() {
+      if (!('speechSynthesis' in window)) {
+        showToast('此瀏覽器不支援語音朗讀');
+        return;
+      }
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        showToast('已停止朗讀');
+        return;
+      }
+      const article = state.articles.find(a => a.id === state.currentArticleId);
+      if (!article) return;
+      const text = `${article.title}。${article.sections.map(s => `${s.heading}。${s.body}`).join('。')}`;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'zh-HK';
+      utter.rate = 1.05;
+      window.speechSynthesis.speak(utter);
+      showToast('開始語音朗讀（再按一次停止）');
+    }
+
+    function copyTextToClipboard(text, msg = '已複製') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(msg);
+    }
+
+    function exportArticleMarkdown() {
+      const article = state.articles.find(a => a.id === state.currentArticleId);
+      if (!article) return;
+      const md = `# ${article.title}\n\n- 日期：${article.date}\n- 分類：${article.category}\n\n${article.sections.map(s => `## ${s.heading}\n\n${s.body}`).join('\n\n')}`;
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${article.date}_${article.id}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已匯出 Markdown 檔案');
+    }
+
+    function closeReader() {
+      document.getElementById('reader-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function updateReaderBookmarkIcon() {
+      const icon = document.getElementById('reader-bookmark-icon');
+      const isSaved = state.savedIds.includes(state.currentArticleId);
+      icon.setAttribute('class', `w-5 h-5 ${isSaved ? 'fill-ios-blue text-ios-blue' : ''}`);
+    }
+
+    function toggleBookmark(id) {
+      const idx = state.savedIds.indexOf(id);
+      if (idx === -1) {
+        state.savedIds.unshift(id);
+        showToast('已儲存到「已儲存」');
+      } else {
+        state.savedIds.splice(idx, 1);
+        showToast('已取消儲存');
+      }
+      saveState();
+      renderFeed();
+      if (state.currentArticleId === id) {
+        updateReaderBookmarkIcon();
+      }
+    }
+
+    // =========================================================================
+    // Gemini API Integration: Generate Next Article / Continue
+    // =========================================================================
+    async function fetchWithBackoff(url, options, retries = 3, delay = 1000) {
+      try {
+        const res = await fetch(url, options);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        if (retries > 0) {
+          await new Promise(r => setTimeout(r, delay));
+          return fetchWithBackoff(url, options, retries - 1, delay * 2);
+        }
+        throw err;
+      }
+    }
+
+    async function generateNextArticle(customPrompt = '', fromReader = false) {
+      const activeArticle = fromReader ? state.articles.find(a => a.id === state.currentArticleId) : null;
+      const targetTab = activeArticle ? activeArticle.tab : (state.activeTab === 'news' ? 'news' : 'sap');
+      const targetModule = targetTab === 'sap'
+        ? (activeArticle?.module || (state.activeModule !== 'ALL' ? state.activeModule : 'CROSS'))
+        : null;
+      const existingTitles = state.articles.filter(a => a.tab === targetTab).slice(0, 10).map(a => a.title).join('、');
+
+      const overlay = document.getElementById('loading-overlay');
+      const loadingSub = document.getElementById('loading-subtext');
+      loadingSub.textContent = customPrompt
+        ? `主題：${customPrompt}`
+        : `正在產生下一篇「${targetTab === 'sap' ? getModuleMeta(targetModule).label : '每日新聞多角度分析'}」`;
+      overlay.classList.remove('hidden');
+
+      const apiKey = ''; // Runtime provided by Canvas environment
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemRole = targetTab === 'sap'
+        ? '你是一位資深 SAP 顧問，專門為 ERP Business Analyst 用繁體中文（自然香港/台灣職場用語）撰寫深度且實用的「每日SAP速學」短文。內容必須包含紮實的底層架構理論（Architecture & Data Flow Theory）、專業術語以及貼近日常工作的真實業務例子，適合喺 iPhone 4-5 分鐘讀完。'
+        : '你是一位兼備 MBA 商業策略、Data Science 數據思維、出色 CEO 領導視野、Project Manager 專案管理及金融股市分析師洞察的專家，專門用繁體中文撰寫「每日新聞多角度分析」。每個角度都必須包含明確的【理論框架】及貼地的【日常例子】。';
+
+      const userInstruction = targetTab === 'sap'
+        ? `請產生一篇全新的「每日SAP速學」文章，指定模組為：「${getModuleMeta(targetModule).label}」(${targetModule})。避免重複已有標題：${existingTitles}。${customPrompt ? `用戶特別想繼續了解 / 指定的方向是：「${customPrompt}」。` : '請挑選一個該模組在 S/4HANA 中實用的核心主題。'} sections 請包含 4 個段落：核心概念與底層理論、實務流程 / T-Code / 關鍵表格、日常業務例子與 BA 痛點檢查清單、小測驗 / 思考題。`
+        : `請產生一篇全新的「每日新聞多角度分析」文章。避免重複已有標題：${existingTitles}。${customPrompt ? `用戶特別想繼續了解 / 指定的方向是：「${customPrompt}」。` : '請挑選一個近期重要的全球科技、AI、企業商業或宏觀經濟趨勢主題。'} sections 請必須包含 6 個段落：事件背景、MBA 角度分析、Data Science 角度分析、出色 CEO 角度分析、Project Manager 角度分析、金融股市洞察（Financial & Stock Market Insight）。每個分析角度均需明確標示【理論框架】與【日常例子】，並使用專業且易讀的繁體中文。`;
+
+      const payload = {
+        systemInstruction: { parts: [{ text: systemRole }] },
+        contents: [{ parts: [{ text: userInstruction }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              category: { type: 'STRING' },
+              readTime: { type: 'STRING' },
+              title: { type: 'STRING' },
+              summary: { type: 'STRING' },
+              sections: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    heading: { type: 'STRING' },
+                    body: { type: 'STRING' }
+                  },
+                  required: ['heading', 'body']
+                }
+              }
+            },
+            required: ['category', 'readTime', 'title', 'summary', 'sections']
+          }
+        }
+      };
+
+      try {
+        const result = await fetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error('Empty response');
+        const parsed = JSON.parse(text);
+
+        const now = new Date();
+        const fallbackDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const dateStr = state.selectedDate !== 'ALL' ? state.selectedDate : fallbackDate;
+        const newArticle = {
+          id: `${targetTab}-${Date.now()}`,
+          tab: targetTab,
+          module: targetTab === 'sap' ? targetModule : undefined,
+          category: parsed.category || (targetTab === 'sap' ? getModuleMeta(targetModule).label : '新聞分析'),
+          date: dateStr,
+          readTime: parsed.readTime || '3 分鐘閱讀',
+          title: parsed.title,
+          summary: parsed.summary,
+          sections: parsed.sections
+        };
+
+        state.articles.unshift(newArticle);
+        state.activeTab = targetTab;
+        saveState();
+        renderFeed();
+
+        // Clear inputs
+        document.getElementById('feed-custom-prompt').value = '';
+        document.getElementById('reader-custom-prompt').value = '';
+
+        // Open the newly generated article directly for seamless reading
+        openArticle(newArticle.id);
+        showToast('已產生下一篇文章！');
+      } catch (err) {
+        console.error(err);
+        showToast('暫時無法連線產生文章，請稍後再試');
+      } finally {
+        overlay.classList.add('hidden');
+      }
+    }
+    // One-tap generator for tomorrow's 15 distinct News Analysis articles
+    async function generateTomorrowFifteenNews() {
+      const overlay = document.getElementById('loading-overlay');
+      const loadingSub = document.getElementById('loading-subtext');
+      loadingSub.textContent = '正在為你一次過生成明日 15 大新聞分析主題...';
+      overlay.classList.remove('hidden');
+
+      const apiKey = ''; // Runtime provided by Canvas environment
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const dateStr = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
+      const topicKeys = NEWS_TOPICS.filter(t => t.key !== 'ALL').map(t => `${t.key} (${t.label})`).join('、');
+
+      const payload = {
+        systemInstruction: {
+          parts: [{
+            text: '你是一位兼備 MBA 商業策略、Data Science 數據思維、出色 CEO 領導視野、Project Manager 專案管理及金融股市分析師洞察的專家，專門用繁體中文撰寫「每日新聞多角度分析」。每個角度都必須包含明確的【理論框架】及貼地的【日常例子】。'
+          }]
+        },
+        contents: [{
+          parts: [{
+            text: `請為明日 (${dateStr}) 一次過產生 15 篇全新的「每日新聞多角度分析」文章，以下每個 topic key 各一篇：${topicKeys}。每篇必須包含 topic (嚴格使用上述英文 key)、category (對應中文主題名)、readTime、title、summary、sections (固定 6 段：事件背景、MBA 角度分析、Data Science 角度分析、出色 CEO 角度分析、Project Manager 角度分析、金融股市洞察（Financial & Stock Market Insight）)，每段均需包含【理論框架】與【日常例子】。`
+          }]
+        }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                topic: { type: 'STRING' },
+                category: { type: 'STRING' },
+                readTime: { type: 'STRING' },
+                title: { type: 'STRING' },
+                summary: { type: 'STRING' },
+                sections: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      heading: { type: 'STRING' },
+                      body: { type: 'STRING' }
+                    },
+                    required: ['heading', 'body']
+                  }
+                }
+              },
+              required: ['topic', 'category', 'readTime', 'title', 'summary', 'sections']
+            }
+          }
+        }
+      };
+
+      try {
+        const result = await fetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error('Empty response');
+        const list = JSON.parse(text);
+        if (!Array.isArray(list) || list.length === 0) throw new Error('Invalid list');
+
+        const validKeys = NEWS_TOPICS.filter(t => t.key !== 'ALL').map(t => t.key);
+        const baseTs = Date.now();
+        const newItems = list.map((item, idx) => ({
+          id: `news-batch-${baseTs}-${idx}`,
+          tab: 'news',
+          topic: validKeys.includes(item.topic) ? item.topic : validKeys[idx % validKeys.length],
+          category: item.category || getNewsTopicMeta(item.topic).label,
+          date: dateStr,
+          readTime: item.readTime || '3 分鐘閱讀',
+          title: item.title,
+          summary: item.summary,
+          sections: item.sections
+        }));
+
+        state.articles = [...newItems, ...state.articles];
+        state.activeTab = 'news';
+        state.activeNewsTopic = 'ALL';
+        saveState();
+        renderFeed();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(`已成功生成明日 ${newItems.length} 篇新聞分析！`);
+      } catch (err) {
+        console.error(err);
+        showToast('生成明日 15 大新聞主題失敗，請稍後再試');
+      } finally {
+        overlay.classList.add('hidden');
+      }
+    }
+
+    // One-tap generator for tomorrow's 7 distinct SAP module articles
+    async function generateTomorrowSevenTopics() {
+      const overlay = document.getElementById('loading-overlay');
+      const loadingSub = document.getElementById('loading-subtext');
+      loadingSub.textContent = '正在為你一次過生成明日 7 大 SAP 核心模組主題...';
+      overlay.classList.remove('hidden');
+
+      const apiKey = ''; // Runtime provided by Canvas environment
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const dateStr = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
+      const moduleKeys = SAP_MODULES.filter(m => m.key !== 'ALL').map(m => `${m.key} (${m.label})`).join('、');
+
+      const payload = {
+        systemInstruction: {
+          parts: [{
+            text: '你是一位資深 SAP 顧問，專門為 ERP Business Analyst 用繁體中文（自然香港/台灣職場用語）撰寫深度實用的「每日SAP速學」短文。每篇文章包含核心概念與底層理論、實務流程 / T-Code / 關鍵表格、日常業務例子與 BA 痛點檢查清單、小測驗 / 思考題。'
+          }]
+        },
+        contents: [{
+          parts: [{
+            text: `請為明日 (${dateStr}) 一次過產生 7 篇全新的「每日SAP速學」文章，以下每個 module key 各一篇：${moduleKeys}。每篇必須包含 module (嚴格使用上述英文 key)、category、readTime、title、summary、sections (固定 4 段：核心概念與底層理論、實務流程 / T-Code / 關鍵表格、日常業務例子與 BA 痛點檢查清單、小測驗 / 思考題)。`
+          }]
+        }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                module: { type: 'STRING' },
+                category: { type: 'STRING' },
+                readTime: { type: 'STRING' },
+                title: { type: 'STRING' },
+                summary: { type: 'STRING' },
+                sections: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      heading: { type: 'STRING' },
+                      body: { type: 'STRING' }
+                    },
+                    required: ['heading', 'body']
+                  }
+                }
+              },
+              required: ['module', 'category', 'readTime', 'title', 'summary', 'sections']
+            }
+          }
+        }
+      };
+
+      try {
+        const result = await fetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error('Empty response');
+        const list = JSON.parse(text);
+        if (!Array.isArray(list) || list.length === 0) throw new Error('Invalid list');
+
+        const validKeys = SAP_MODULES.filter(m => m.key !== 'ALL').map(m => m.key);
+        const baseTs = Date.now();
+        const newItems = list.map((item, idx) => ({
+          id: `sap-batch-${baseTs}-${idx}`,
+          tab: 'sap',
+          module: validKeys.includes(item.module) ? item.module : validKeys[idx % validKeys.length],
+          category: item.category || getModuleMeta(item.module).label,
+          date: dateStr,
+          readTime: item.readTime || '3 分鐘閱讀',
+          title: item.title,
+          summary: item.summary,
+          sections: item.sections
+        }));
+
+        state.articles = [...newItems, ...state.articles];
+        state.activeTab = 'sap';
+        state.activeModule = 'ALL';
+        saveState();
+        renderFeed();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(`已成功生成明日 ${newItems.length} 篇 SAP 速學！`);
+      } catch (err) {
+        console.error(err);
+        showToast('生成明日 7 大主題失敗，請稍後再試');
+      } finally {
+        overlay.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // UI Helpers (Date, Theme, Toast)
+    // =========================================================================
+    function formatTodayLabel() {
+      const now = new Date();
+      const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+      return `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 ${weekdays[now.getDay()]}`;
+    }
+
+    function applyTheme() {
+      const isDark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const metaTheme = document.getElementById('theme-color-meta');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', isDark ? '#000000' : '#F2F2F7');
+      }
+      const themeIcon = document.getElementById('theme-icon');
+      if (themeIcon) {
+        themeIcon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      }
+      lucide.createIcons();
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // Event Listeners
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('current-date-label').textContent = formatTodayLabel();
+
+      // Banner visibility
+      if (localStorage.getItem(STORAGE_KEYS.bannerDismissed) === 'true') {
+        document.getElementById('pwa-banner').classList.add('hidden');
+      }
+
+      applyTheme();
+      renderFeed();
+      checkScheduledRefresh();
+
+      // Check every minute while open, and whenever returning to the app on iPhone
+      setInterval(() => checkScheduledRefresh(), 60 * 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          checkScheduledRefresh();
+        }
+      });
+
+      // Tab switching (top segmented + bottom nav)
+      document.querySelectorAll('.tab-btn, .bottom-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          renderFeed();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      // Date filter picker & clear button
+      document.getElementById('date-picker-input').addEventListener('change', (e) => {
+        setDateFilter(e.target.value || 'ALL');
+      });
+      document.getElementById('clear-date-filter-btn').addEventListener('click', () => {
+        setDateFilter('ALL');
+      });
+      document.getElementById('export-range-btn').addEventListener('click', () => {
+        exportRangeArticles('2026-11-01', '2026-12-26');
+      });
+
+      // Global Search (#1)
+      document.getElementById('global-search-input').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderFeed();
+      });
+
+      // T-Code Cheat Sheet Modal (#7)
+      const csModal = document.getElementById('cheatsheet-modal');
+      const csList = document.getElementById('cheatsheet-list');
+      document.getElementById('open-cheatsheet-btn').addEventListener('click', () => {
+        csList.innerHTML = SAP_CHEATSHEET.map(item => `
+          <button onclick="copyTextToClipboard('${item.code}', '已複製 ${item.code}')" class="w-full text-left p-3 rounded-xl bg-slate-50 dark:bg-ios-darkSub border border-slate-200/70 dark:border-slate-700 flex items-center justify-between active:scale-[0.98] transition">
+            <div>
+              <p class="text-sm font-bold text-indigo-600 dark:text-indigo-400 font-mono">${escapeHtml(item.code)}</p>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">${escapeHtml(item.desc)}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-white dark:bg-ios-darkCard text-slate-500">${escapeHtml(item.module)}</span>
+          </button>
+        `).join('');
+        csModal.classList.remove('hidden');
+      });
+      document.getElementById('close-cheatsheet-btn').addEventListener('click', () => csModal.classList.add('hidden'));
+
+      // Backup & Restore Modal (#30)
+      const bkModal = document.getElementById('backup-modal');
+      document.getElementById('open-backup-btn').addEventListener('click', () => bkModal.classList.remove('hidden'));
+      document.getElementById('close-backup-btn').addEventListener('click', () => bkModal.classList.add('hidden'));
+      document.getElementById('backup-export-btn').addEventListener('click', () => {
+        const data = { savedIds: state.savedIds, readIds: state.readIds, notes: state.notes };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'daily_reader_backup.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已匯出完整備份');
+      });
+      document.getElementById('backup-import-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (Array.isArray(parsed.savedIds)) state.savedIds = parsed.savedIds;
+            if (Array.isArray(parsed.readIds)) state.readIds = parsed.readIds;
+            if (parsed.notes && typeof parsed.notes === 'object') state.notes = parsed.notes;
+            saveState();
+            renderFeed();
+            bkModal.classList.add('hidden');
+            showToast('還原備份成功！');
+          } catch {
+            showToast('備份檔案格式不正確');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Reader controls
+      document.getElementById('close-reader-btn').addEventListener('click', closeReader);
+      document.getElementById('reader-tts-btn').addEventListener('click', toggleTTS);
+      document.getElementById('reader-prev-btn').addEventListener('click', () => switchAdjacentArticle(-1));
+      document.getElementById('reader-next-btn').addEventListener('click', () => switchAdjacentArticle(1));
+      document.getElementById('reader-export-md-btn').addEventListener('click', exportArticleMarkdown);
+      document.getElementById('reader-ppt-btn').addEventListener('click', () => {
+        const article = state.articles.find(a => a.id === state.currentArticleId);
+        if (!article) return;
+        const summary = `【簡報重點】${article.title}\n• ${article.summary}\n${article.sections.slice(0, 3).map(s => `• ${s.heading}：${s.body.slice(0, 80)}...`).join('\n')}`;
+        copyTextToClipboard(summary, '已複製簡報重點 (可直接貼入 PPT)');
+      });
+      document.getElementById('reader-note-input').addEventListener('input', (e) => {
+        if (!state.currentArticleId) return;
+        state.notes[state.currentArticleId] = e.target.value;
+        saveState();
+      });
+      document.getElementById('reader-scroll-container').addEventListener('scroll', (e) => {
+        if (!state.currentArticleId) return;
+        state.scrollPos[state.currentArticleId] = e.target.scrollTop;
+        localStorage.setItem(STORAGE_KEYS.scrollPos, JSON.stringify(state.scrollPos));
+      });
+
+      // Swipe gestures inside reader (#6)
+      let touchStartX = 0;
+      const readerEl = document.getElementById('reader-scroll-container');
+      readerEl.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+      readerEl.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(dx) > 90) switchAdjacentArticle(dx < 0 ? 1 : -1);
+      }, { passive: true });
+      document.getElementById('reader-bookmark-btn').addEventListener('click', () => {
+        if (state.currentArticleId) toggleBookmark(state.currentArticleId);
+      });
+      document.getElementById('font-inc-btn').addEventListener('click', () => {
+        if (state.fontSize < 22) {
+          state.fontSize += 1;
+          document.getElementById('reader-content').style.fontSize = `${state.fontSize}px`;
+          saveState();
+        }
+      });
+      document.getElementById('font-dec-btn').addEventListener('click', () => {
+        if (state.fontSize > 13) {
+          state.fontSize -= 1;
+          document.getElementById('reader-content').style.fontSize = `${state.fontSize}px`;
+          saveState();
+        }
+      });
+
+      // Generate Next Article buttons
+      document.getElementById('feed-generate-btn').addEventListener('click', () => {
+        const prompt = document.getElementById('feed-custom-prompt').value.trim();
+        generateNextArticle(prompt, false);
+      });
+      document.getElementById('reader-generate-btn').addEventListener('click', () => {
+        const prompt = document.getElementById('reader-custom-prompt').value.trim();
+        generateNextArticle(prompt, true);
+      });
+      document.getElementById('generate-all-7-btn').addEventListener('click', generateTomorrowSevenTopics);
+      document.getElementById('generate-all-15-news-btn').addEventListener('click', generateTomorrowFifteenNews);
+      // PWA Guide Modal
+      const openGuide = () => document.getElementById('pwa-guide-modal').classList.remove('hidden');
+      const closeGuide = () => document.getElementById('pwa-guide-modal').classList.add('hidden');
+      document.getElementById('open-pwa-guide-btn').addEventListener('click', openGuide);
+      document.getElementById('banner-guide-btn').addEventListener('click', openGuide);
+      document.getElementById('close-pwa-guide-btn').addEventListener('click', closeGuide);
+      document.getElementById('pwa-guide-done-btn').addEventListener('click', closeGuide);
+      document.getElementById('dismiss-banner-btn').addEventListener('click', () => {
+        document.getElementById('pwa-banner').classList.add('hidden');
+        localStorage.setItem(STORAGE_KEYS.bannerDismissed, 'true');
+      });
+    });
+  </script>
+</body>
+</html>
